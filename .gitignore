@@ -1,0 +1,6 @@
+.scratch/
+.evidence/
+.codegraph/
+node_modules/
+.DS_Store
+Thumbs.db

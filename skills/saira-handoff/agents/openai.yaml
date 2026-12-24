@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Handoff"
+  short_description: "Export SHA-pinned state for cross-session transfer"
+policy:
+  allow_implicit_invocation: false

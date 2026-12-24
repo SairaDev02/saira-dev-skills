@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Spec"
+  short_description: "Write a risk-scaled semi-formal spec contract"
+policy:
+  allow_implicit_invocation: false

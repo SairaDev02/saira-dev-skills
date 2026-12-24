@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Prototype"
+  short_description: "Build a quarantined throwaway design prototype"
+policy:
+  allow_implicit_invocation: false

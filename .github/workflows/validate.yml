@@ -1,0 +1,40 @@
+name: Validate Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+
+      - name: Run validator fault-injection self-tests
+        run: node scripts/validate-skills.mjs --self-test
+
+      - name: Validate full 16-skill roster and hygiene
+        run: node scripts/validate-skills.mjs
+
+      - name: Smoke-test npx skills local discovery
+        shell: bash
+        run: |
+          output=$(npx --yes skills add . --list --no-telemetry)
+          echo "$output"
+          echo "$output" | grep -q "Found 16 skills"

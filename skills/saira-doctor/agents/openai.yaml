@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Doctor"
+  short_description: "Read-only audit of host and repo harness readiness"
+policy:
+  allow_implicit_invocation: false

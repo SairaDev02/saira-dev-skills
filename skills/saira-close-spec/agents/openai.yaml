@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Close Spec"
+  short_description: "Verify pinned spec builds, holdouts, and closure"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Implement Spec"
+  short_description: "Orchestrate multi-ticket spec builds and PRs"
+policy:
+  allow_implicit_invocation: false

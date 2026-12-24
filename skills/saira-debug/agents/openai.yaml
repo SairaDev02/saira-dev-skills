@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Debug"
+  short_description: "Falsification diagnosis loop to minimal repro"
+policy:
+  allow_implicit_invocation: false

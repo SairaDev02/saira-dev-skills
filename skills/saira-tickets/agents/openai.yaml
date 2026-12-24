@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Tickets"
+  short_description: "Slice a Large spec into vertical tickets"
+policy:
+  allow_implicit_invocation: false

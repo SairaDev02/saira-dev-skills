@@ -1,0 +1,149 @@
+# `saira-dev-skills`
+
+> **Release status:** `v0.1.0` (early public preview). The Medium-lane core (`saira-grill`, `saira-research`, `saira-verify`, `saira-implement`, `saira-review`) has been field-tested on a live Rust workspace replay; all 16 skills are continuously validated for structure, metadata parity, link integrity, and portability by `scripts/validate-skills.mjs`.
+
+A portable, **intentionally opinionated**, skills-only AAIF meta-workflow for frontier coding agents that **forges, operates, and continuously hardens a bespoke deterministic development harness inside each target repository**.
+
+![saira-dev-skills Main Workflow and Determinism Ratchet](docs/assets/workflow-overview.png)
+
+- Architecture specification: [docs/architecture.md](docs/architecture.md)
+- Worked target-repo harness example: [examples/harness-example.md](examples/harness-example.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+
+## An Opinionated Suite
+
+`saira-dev-skills` is repo-agnostic (it adapts to any stack or project layout via each repo's `docs/agents/harness.md`), **but its engineering philosophy is deliberately opinionated**. Adopt it if you agree with these trade-offs:
+
+- **Frontier-model-first, thin choreography:** Skills stay lean (30 to 66 lines each) and skip rigid step-by-step micromanagement meant for weaker models, investing instead in contracts and external oracles.
+- **Deterministic project harnesses over longer prose:** Each repository owns its own types, linters, structural checks, tests, hooks, and CI; `saira-retro` continuously pushes recurring slips out of Markdown and into deterministic project code.
+- **Anti-reward-hacking verification by default:** Medium and High risk changes freeze oracle test commits (`<oracle-sha>`) before implementation, require a 4-field anti-no-op verification ledger (with a skip-delta ban), and add spec-only black-box holdouts on High risk.
+- **Bounded source file sizes:** `/saira-setup` defaults to a formatter-first `<= 30,000`-byte source file-size Structural Sensor (adopting any stricter existing repo cap verbatim, or a one-way baseline ratchet for migrating repos).
+- **Local-first, zero-extra-API-quota grounding:** Uses lockfile-pinned `saira-research` + opt-in local `CodeGraph` + opt-in local `AEL` instead of recurring external documentation-API quotas.
+- **Explicit phase authorization & minimal context load:** Only 4 core skills (`saira-grill`, `saira-verify`, `saira-review`, `saira-research`) are model-invocable; the other 12 require explicit `/saira-*` invocation (`disable-model-invocation: true`) so they spend zero permanent context tokens.
+
+## Core Model
+
+Models remain probabilistic; each repository's harness becomes deterministic. Rather than shipping global host hooks or generic checklists, `saira-dev-skills` establishes each project's own **Guides** and **Sensors** in `docs/agents/harness.md` and operates a 4-layer zero-extra-API-budget grounding and verification stack:
+
+| Failure Mode | Layer / Tool | Role & Missing-Tool Policy |
+| :--- | :--- | :--- |
+| Outdated or hallucinated third-party APIs | **`saira-research`** (lockfile + local installed source/types first -> manifest-pinned official docs) | External API Guide (`<= 40`-line ephemeral brief mid-build; zero external doc-API budget) |
+| Blind grep & broken untouched callers | **CodeGraph** (`.codegraph/`, `codegraph_explore` MCP + CLI `callers`/`impact`, 30+ languages) | Opt-in Topology Guide (graceful fallback to standard search in CI/worktrees) |
+| Architectural & ADR drift | **AEL** (`.ael/kcl.mod`, `ael contract <file>`, `ael check`) | Opt-in Architectural Guide + Sensor (**fail-closed** when `.ael/kcl.mod` is committed) |
+| Hidden logic bugs & reward hacking | **`saira-verify`** (Seam, PBT/State-Machine/Metamorphic/DST, Diff Mutation or `--self-test`, Formal) | Behavioral Sensor + oracle diff-hash check + High-tier black-box holdouts |
+
+## Risk-Scaled Routing (3 Lanes)
+
+- **Small** (bounded, test-verifiable): `saira-verify` or `saira-implement` -> `saira-review`
+- **Medium** (multi-file, single slice): `saira-grill` -> `saira-spec` (issue or `.scratch/<slug>/spec.md`) -> `saira-implement` -> `saira-review`
+- **Large** (cross-cutting, multi-slice, High risk): optional `wayfinder` or `saira-grill` -> `saira-spec` -> `saira-tickets` -> `saira-implement-spec` -> `saira-close-spec`
+
+## Skill Roster (16 Skills)
+
+All skills are namespaced `saira-*` to coexist cleanly alongside `mattpocock/skills`, target 50 to 120 lines per `SKILL.md`, and ship `agents/openai.yaml` metadata for multi-agent discovery. Only 4 skills are model-invocable; the remaining 12 are user-only (`disable-model-invocation: true`) with zero permanent context load.
+
+| Skill | Invocation | Purpose |
+| :--- | :--- | :--- |
+| [`saira-setup`](skills/saira-setup/SKILL.md) | User-only | Bootstrap or migrate `AGENTS.md`, `docs/agents/{harness,issue-tracker}.md`, 4-tier Sensors, 30 KB file-size ratchet, and opt-in AEL/CodeGraph |
+| [`saira-grill`](skills/saira-grill/SKILL.md) | Model-invocable | Dual-mode assumption-first frontier grilling (full explicit mode vs read-only 1-round auto mode) and domain invariants |
+| [`saira-spec`](skills/saira-spec/SKILL.md) | User-only | Risk-scaled semi-formal contracts, `INV-*` IDs, explicit Non-Goals, and Invariant Traceability Matrix |
+| [`saira-tickets`](skills/saira-tickets/SKILL.md) | User-only | Vertical slices sized by human reviewability, blast radius, compile/disk weight, and genuine parallelism |
+| [`saira-verify`](skills/saira-verify/SKILL.md) | Model-invocable | 4-layer verification ladder, code-shape probing, commit-boundary oracle protocol, and 5 stack profiles (`ts-js`, `python`, `rust`, `csharp`, `go`) |
+| [`saira-implement`](skills/saira-implement/SKILL.md) | User-only | Authoritative single-slice worker with preflight Guides, 2-strike rollback, typed escalation, and 4-field anti-no-op verification ledger |
+| [`saira-implement-spec`](skills/saira-implement-spec/SKILL.md) | User-only | Multi-slice orchestrator with worktree resource constraints, High-tier Oracle split, post-merge integration pass, and PR hand-off |
+| [`saira-review`](skills/saira-review/SKILL.md) | Model-invocable | Isolated read-only `Standards` vs `Spec` review with non-local blast-radius tracing, verified `path:line`/repro gate, and 2-pass cap |
+| [`saira-close-spec`](skills/saira-close-spec/SKILL.md) | User-only | Pinned-SHA audit (ledger, 100% `INV-*` coverage, oracle hash, High black-box holdouts, stale-promise scan), read-only repair routing, and safe closure |
+| [`saira-retro`](skills/saira-retro/SKILL.md) | User-only | Cross-runtime session retro (determinism ratchet) and canary-backed Bitter Lesson pruning pass |
+| [`saira-research`](skills/saira-research/SKILL.md) | Model-invocable | Lockfile-pinned primary-source API/doc lookup (ephemeral read-only brief mid-build; broader discovery when invoked explicitly) |
+| [`saira-prototype`](skills/saira-prototype/SKILL.md) | User-only | Quarantined throwaway design prototype (`prototype/<id>-<slug>` branch; Logic / Web UI / Native-CLI shapes) feeding verdicts into `saira-spec` |
+| [`saira-debug`](skills/saira-debug/SKILL.md) | User-only | Hypothesis/falsification diagnosis loop (actor counting, disproven-assumption log) exiting with a minimal deterministic repro |
+| [`saira-pr`](skills/saira-pr/SKILL.md) | User-only | Windows-safe PR authoring/updating with 4-field verification ledger, `INV-*` coverage, and Accepted Unverified Residuals |
+| [`saira-handoff`](skills/saira-handoff/SKILL.md) | User-only | Terse, SHA-pinned work state and disproven-assumptions packet for cross-session or cross-harness transfer |
+| [`saira-doctor`](skills/saira-doctor/SKILL.md) | User-only | Read-only readiness audit of host tools, git hooks/worktrees, Guides, Sensors, and structural baselines |
+
+## Workflow & Skill Infographics
+
+<details>
+<summary><strong>Pillar 1: Setup &amp; Readiness (<code>/saira-setup</code> + <code>/saira-doctor</code>)</strong></summary>
+
+![Pillar 1: saira-setup and saira-doctor infographic](docs/assets/infographic-setup-doctor.png)
+
+</details>
+
+<details>
+<summary><strong>Pillar 2: Grounding, Oracle Freeze &amp; Execution (<code>saira-research</code> -&gt; <code>saira-verify</code> -&gt; <code>saira-implement</code>)</strong></summary>
+
+![Pillar 2: saira-research, saira-verify, and saira-implement infographic](docs/assets/infographic-verify-implement.png)
+
+</details>
+
+<details>
+<summary><strong>Pillar 3: Dual-Lens Review &amp; Holdout Closure (<code>saira-review</code> + <code>saira-close-spec</code>)</strong></summary>
+
+![Pillar 3: saira-review and saira-close-spec infographic](docs/assets/infographic-review-close.png)
+
+</details>
+
+<details>
+<summary><strong>Pillar 4: User-Only QoL Suite (<code>/saira-prototype</code>, <code>/saira-debug</code>, <code>/saira-pr</code>, <code>/saira-handoff</code>, <code>/saira-retro</code>)</strong></summary>
+
+![Pillar 4: User-only QoL skills infographic](docs/assets/infographic-qol.png)
+
+</details>
+
+## Quickstart & Installation
+
+Install all 16 skills via `npx skills`:
+
+```bash
+npx skills add SairaDev02/saira-dev-skills -g
+```
+
+Install a single skill (for example, `saira-verify` only):
+
+```bash
+npx skills add SairaDev02/saira-dev-skills -g --skill saira-verify
+```
+
+Install from a local clone (use `npx.cmd` in Windows PowerShell if script execution policy blocks `npx.ps1`):
+
+```bash
+npx skills add ./path/to/saira-dev-skills -g --symlink
+```
+
+Remove installed skills cleanly:
+
+```bash
+npx skills remove -g --skill 'saira-*'
+```
+
+## Runtime Compatibility
+
+| Agent Runtime | Status | Notes |
+| :--- | :--- | :--- |
+| **Antigravity** | Verified | Native `npx skills` auto-detection (`-a antigravity`), live symlink/junction installs tested on Windows |
+| **Claude Code / Codex / Pi** | AAIF-compatible | Standard `SKILL.md` + `agents/openai.yaml` + agent-neutral prose (community-tested / best-effort in `v0.1.0`) |
+
+## Transitive Migration from `mattpocock/skills`
+
+1. **Stage 0 (Shadow):** Install `saira-*` alongside existing skills and pilot `saira-verify`, `saira-review`, and `saira-research` on Small/Medium tasks.
+2. **Stage 1 (Harness Manifest):** Run `/saira-setup` on a target repo. It migrates non-destructively (canonical `AGENTS.md` with a `saira-*` precedence fence, `@AGENTS.md` in `CLAUDE.md`, preserves stricter existing caps and tracker labels, and snapshots legacy oversized source files into a one-way baseline ratchet).
+3. **Stage 2 (Grounding + Layer 2/3):** Enable local `CodeGraph` and add PBT/DST plus diff-scoped mutation (or sensitivity `--self-test` opt-out) incrementally.
+4. **Stage 3 (Full Ratchet + Cutover):** Opt into `.ael/` where supported, run High-tier holdouts on critical specs, and disable overlapped `mattpocock/skills` globally.
+
+## Self-Validation & Contributing
+
+- **Issues are public**, while **Pull Requests are restricted to approved collaborators**. To propose a fix or new idea, open an **Ask to help or contribute** issue (which pings `@SairaDev02`), or see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+Run the zero-dependency deterministic validator before committing changes:
+
+```bash
+node scripts/validate-skills.mjs --self-test
+node scripts/validate-skills.mjs
+```
+
+## Acknowledgments & License
+
+Inspired by [mattpocock/skills](https://github.com/mattpocock/skills), clean-room redesigned around frontier models, bespoke project deterministic harnesses, and cross-platform portability.
+
+Licensed under the [MIT License](LICENSE).

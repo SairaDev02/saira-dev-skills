@@ -1,0 +1,5 @@
+interface:
+  display_name: "Saira Setup"
+  short_description: "Bootstrap or migrate a repo's deterministic harness"
+policy:
+  allow_implicit_invocation: false
