@@ -33,8 +33,7 @@ jobs:
         run: node scripts/validate-skills.mjs
 
       - name: Smoke-test npx skills local discovery
-        shell: bash
+        env:
+          NO_COLOR: "1"
         run: |
-          output=$(npx --yes skills add . --list --no-telemetry)
-          echo "$output"
-          echo "$output" | grep -q "Found 16 skills"
+          node -e "const { execSync } = require('node:child_process'); const raw = execSync('npx --yes skills add . --list --no-telemetry', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); const clean = raw.replace(/\x1b\[[0-9;]*m/g, ''); console.log(clean); if (!clean.includes('Found 16 skills')) { console.error('Expected 16 discovered skills'); process.exit(1); }"
