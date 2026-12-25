@@ -1,0 +1,83 @@
+name: Release Skills
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e289645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+
+      - name: Validate skills before release
+        run: |
+          node scripts/validate-skills.mjs --self-test
+          node scripts/validate-skills.mjs
+
+      - name: Build deterministic skills bundles and checksums
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ZIP_FILE="saira-dev-skills-${TAG}-skills.zip"
+          TGZ_FILE="saira-dev-skills-${TAG}-skills.tar.gz"
+
+          git archive --format=zip --prefix="saira-dev-skills-${TAG}/" -o "dist/${ZIP_FILE}" "${TAG}" -- skills LICENSE CHANGELOG.md
+          git archive --format=tar.gz --prefix="saira-dev-skills-${TAG}/" -o "dist/${TGZ_FILE}" "${TAG}" -- skills LICENSE CHANGELOG.md
+
+          EXPECTED_COUNT="$(find skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')"
+          SKILL_COUNT="$(tar -tzf "dist/${TGZ_FILE}" | grep -c '/SKILL\.md$' || true)"
+          if [ "${SKILL_COUNT}" -ne "${EXPECTED_COUNT}" ]; then
+            echo "Expected ${EXPECTED_COUNT} SKILL.md entries in archive, found ${SKILL_COUNT}" >&2
+            exit 1
+          fi
+
+          (
+            cd dist
+            sha256sum "${ZIP_FILE}" "${TGZ_FILE}" > SHA256SUMS.txt
+          )
+
+          node scripts/build-release-notes.mjs "${TAG}" dist/RELEASE_NOTES.md
+
+      - name: Publish or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ZIP_FILE="dist/saira-dev-skills-${TAG}-skills.zip"
+          TGZ_FILE="dist/saira-dev-skills-${TAG}-skills.tar.gz"
+          SUM_FILE="dist/SHA256SUMS.txt"
+          NOTES_FILE="dist/RELEASE_NOTES.md"
+
+          PRERELEASE_ARGS=()
+          if [[ "${TAG}" == v0.* || "${TAG}" == *-* ]]; then
+            PRERELEASE_ARGS=(--prerelease)
+          fi
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ZIP_FILE}" "${TGZ_FILE}" "${SUM_FILE}" --clobber
+            gh release edit "${TAG}" --notes-file "${NOTES_FILE}" ${PRERELEASE_ARGS[@]+"${PRERELEASE_ARGS[@]}"}
+          else
+            gh release create "${TAG}" "${ZIP_FILE}" "${TGZ_FILE}" "${SUM_FILE}" \
+              --title "${TAG}" \
+              --notes-file "${NOTES_FILE}" \
+              ${PRERELEASE_ARGS[@]+"${PRERELEASE_ARGS[@]}"}
+          fi
