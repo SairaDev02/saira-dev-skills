@@ -145,7 +145,7 @@ To prevent multi-phase specification overhead on bounded tasks, `saira-setup` wr
 
 ### 5.1 Roster, Invocation Boundaries, and Size Budget
 
-Every `SKILL.md` targets **50 to 120 lines** (principles, inputs/outputs, invariants, escalation gates, and progressive-disclosure pointers). Concrete templates and stack recipes live in `references/`.
+Every `SKILL.md` stays concise under a **`<= 120`-line target** (principles, inputs/outputs, invariants, escalation gates, and progressive-disclosure pointers; validator enforces 20 min / 120 warn / 130 hard max). Concrete templates and stack recipes live in `references/`.
 
 | Skill | Invocation Policy | Primary Responsibility |
 | :--- | :--- | :--- |
@@ -368,7 +368,7 @@ To dogfood deterministic verification on `saira-dev-skills` itself while keeping
 3. **Cross-agent metadata parity:** Every skill directory contains a valid `agents/openai.yaml` matching the skill's `name` and purpose.
 4. **Reference integrity:** Every relative file link and `saira-*` cross-reference inside `SKILL.md` and `references/` resolves to an existing path or valid skill name.
 5. **Cross-platform & agent-neutral hygiene:** Zero POSIX heredoc patterns (`<<EOF`, `<<'EOF'`, `<<"EOF"`), zero Claude-Code-only tool references (`Skill tool`, `AskUserQuestion`, `~/.claude/`), and zero em dashes in generated documentation prose.
-6. **Bitter Lesson line budget:** Every `SKILL.md` is within the 50 to 120 line budget (failing hard above 130 lines to prevent prompt bloat).
+6. **Bitter Lesson line budget:** Every `SKILL.md` stays within the `<= 120`-line target (validator enforces a 20-line floor, warning above 120 lines, and hard failure above 130 lines to prevent prompt bloat).
 
 ### 8.2 Explicit Non-Goals (v1)
 

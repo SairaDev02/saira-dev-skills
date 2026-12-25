@@ -92,7 +92,7 @@ Already using `mattpocock/skills`? Adopt `saira-*` incrementally without a flag 
 
 ## Skill Roster (16 Skills)
 
-All skills are namespaced `saira-*` to coexist cleanly alongside `mattpocock/skills`, target 50 to 120 lines per `SKILL.md`, and ship `agents/openai.yaml` metadata for multi-agent discovery. Only 4 skills are model-invocable; the remaining 12 are user-only (`disable-model-invocation: true`) with zero permanent context load. Sorted by intended order of action:
+All skills are namespaced `saira-*` to coexist cleanly alongside `mattpocock/skills`, stay under a `<= 120`-line target per `SKILL.md` (currently 30 to 66 lines each; validator enforces 20 min / 120 warn / 130 hard max), and ship `agents/openai.yaml` metadata for multi-agent discovery. Only 4 skills are model-invocable; the remaining 12 are user-only (`disable-model-invocation: true`) with zero permanent context load. Sorted by intended order of action:
 
 | Phase | Skill | Invocation | Purpose |
 | :--- | :--- | :--- | :--- |

@@ -10,7 +10,7 @@
 ## Core Design Principles
 
 1. **Skills-only repository:** Hooks, CI configs, and project-specific checks stay per target repository (guided by `references/`). Only the dev-only validator (`scripts/validate-skills.mjs`) lives outside `skills/`.
-2. **Bitter Lesson line budget:** Every `SKILL.md` targets **50 to 120 lines** (hard failure above 130 lines). Push templates, stack profiles, and branch-specific recipes into `references/`.
+2. **Bitter Lesson line budget:** Keep every `SKILL.md` concise (`<= 120` lines target; validator enforces a 20-line floor, warning above 120 lines, and hard failure above 130 lines). Push templates, stack profiles, and branch-specific recipes into `references/`.
 3. **Minimal permanent context load:** Only the 4 core always-reachable skills (`saira-grill`, `saira-verify`, `saira-review`, `saira-research`) allow implicit model invocation. All other lifecycle and QoL skills require `disable-model-invocation: true` and matching `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
 4. **Cross-platform & agent-neutral:** Zero POSIX heredocs, zero hardcoded single-agent tool names, zero em dashes in generated documentation prose.
 
