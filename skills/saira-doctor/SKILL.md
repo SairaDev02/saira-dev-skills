@@ -32,4 +32,4 @@ Run lightweight, non-destructive checks and classify each item as `READY`, `MISS
 
 ## 3. Report Actionable Summary
 
-Output a compact status table (`Area | Check | Status | Action`), list any fail-closed blockers first, and suggest exact commands or `/saira-setup` fixes without executing mutations.
+Output a compact status table (`Area | Check | Status | Action`), list any fail-closed blockers first, and suggest exact commands or `saira-setup` fixes without executing mutations.

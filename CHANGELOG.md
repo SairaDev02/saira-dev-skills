@@ -4,6 +4,22 @@ All notable changes to `saira-dev-skills` will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-25
+
+Verified Pi agent runtime support and automated tag-based release packaging.
+
+### Added
+- **Verified Pi agent support (Pi 1.11.0 on Windows):** Live-tested `npx skills add -a pi`, native `pi install git:github.com/SairaDev02/saira-dev-skills` and `pi remove`, `~/.pi/agent/skills/` and `~/.agents/skills/` directory junctions, `disable-model-invocation: true` prompt gating, `/skill:saira-*` command expansion, and relative `references/*.md` loading.
+- **Native Pi package install docs:** Documented `pi install`, `pi remove`, ephemeral `pi --skill`, `~/.pi/agent/skills/`, project-local `.agents/skills/` trust approval (`pi --approve`), and `/skill:saira-*` invocation syntax in `README.md` and release notes.
+- **Automated GitHub Releases:** Tag-triggered release workflow (`.github/workflows/release.yml`) and `scripts/build-release-notes.mjs` producing deterministic `.zip`/`.tar.gz` skill archives, `SHA256SUMS.txt`, and changelog-backed release notes.
+
+### Changed
+- **Documentation & roster presentation:** Sorted the `README.md` skill roster by action phase, added repository badges and manual offline install instructions, and aligned `SKILL.md` line-budget wording with `scripts/validate-skills.mjs` bounds (20 min / 120 warn / 130 hard max).
+- **`saira-doctor` portability:** Replaced hardcoded `/saira-setup` reference in `skills/saira-doctor/SKILL.md` with runtime-neutral `saira-setup`.
+
+### Fixed
+- **`npx skills remove` instructions:** Replaced the unsupported `npx skills remove -g --skill 'saira-*'` prefix-glob command (which exited `0` without removing skills) with interactive `npx skills remove -g` and exact-name `--skill <name>` usage.
+
 ## [0.1.0] - 2026-12-24
 
 Initial public preview release.

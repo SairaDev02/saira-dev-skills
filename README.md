@@ -7,7 +7,7 @@
 [![Skills: 16](https://img.shields.io/badge/skills-16-1a73e8)](#skill-roster-16-skills)
 [![Standard: AAIF skills](https://img.shields.io/badge/standard-AAIF%20skills-1e8e3e)](#runtime-compatibility)
 
-> **Release status:** `v0.1.0` (early public preview). The Medium-lane core (`saira-grill`, `saira-research`, `saira-verify`, `saira-implement`, `saira-review`) has been field-tested on a live Rust workspace replay; all 16 skills are continuously validated for structure, metadata parity, link integrity, and portability by `scripts/validate-skills.mjs`.
+> **Release status:** `v0.2.0` (early public preview). The Medium-lane core (`saira-grill`, `saira-research`, `saira-verify`, `saira-implement`, `saira-review`) has been field-tested on a live Rust workspace replay, Pi 1.11.0 install and live skill execution are verified on Windows, and all 16 skills are continuously validated for structure, metadata parity, link integrity, and portability by `scripts/validate-skills.mjs`.
 
 A portable, **intentionally opinionated**, skills-only AAIF meta-workflow for frontier coding agents that **forges, operates, and continuously hardens a bespoke deterministic development harness inside each target repository**.
 
@@ -42,13 +42,26 @@ Install from a local clone (use `npx.cmd` in Windows PowerShell if script execut
 npx skills add ./path/to/saira-dev-skills -g --symlink
 ```
 
-Remove installed skills cleanly:
+Remove installed skills cleanly (`npx skills remove` accepts exact skill names or opens an interactive picker; it does not expand prefix globs like `saira-*`):
 
 ```bash
-npx skills remove -g --skill 'saira-*'
+npx skills remove -g
+npx skills remove -g --skill saira-verify
 ```
 
-#### Option B: Manual install (without `npx`)
+#### Option B: Native Pi package install (`pi install`)
+
+Pi discovers the repository's root `skills/` directory directly without needing `npx`:
+
+```bash
+pi install git:github.com/SairaDev02/saira-dev-skills
+# or from a local clone:
+pi install ./path/to/saira-dev-skills
+```
+
+Remove cleanly with `pi remove git:github.com/SairaDev02/saira-dev-skills` (or `pi remove ./path/to/saira-dev-skills`). For a one-off session without modifying settings, run `pi --skill ./path/to/saira-dev-skills/skills`.
+
+#### Option C: Manual install (without `npx`)
 
 If you do not use Node/`npx` or prefer pinned offline archives:
 
@@ -58,11 +71,14 @@ If you do not use Node/`npx` or prefer pinned offline archives:
    ```
 2. Copy (or symlink/junction) the `saira-*` folders from `skills/` into your agent runtime's skills folder:
    - **Antigravity (global):** `~/.gemini/config/skills/` (`%USERPROFILE%\.gemini\config\skills\` on Windows)
-   - **Project-local (Antigravity, Claude Code, Codex, Pi):** `.agents/skills/` inside the target repository
+   - **Pi (global):** `~/.pi/agent/skills/` (or shared `~/.agents/skills/`)
+   - **Project-local (Antigravity, Claude Code, Codex, Pi):** `.agents/skills/` inside the target repository (in Pi, project-local skills require project trust approval or `pi --approve`)
    - **Global shared (`.agents` standard):** `~/.agents/skills/` (or your runtime's configured global skills directory)
-3. Open a fresh agent session. The 4 model-invocable skills (`saira-grill`, `saira-research`, `saira-review`, `saira-verify`) auto-load, and the 12 user-only skills become available via `/saira-*`. To uninstall manually, delete the `saira-*` folders from that directory.
+3. Open a fresh agent session. The 4 model-invocable skills (`saira-grill`, `saira-research`, `saira-review`, `saira-verify`) auto-load, and the 12 user-only skills become available via explicit slash commands (`/saira-*` in Antigravity / Claude Code, or `/skill:saira-*` in Pi). To uninstall manually, delete the `saira-*` folders from that directory.
 
 ### 2. Day-1 Flow (Bootstrap -> Check -> First Task)
+
+*(In Pi, invoke user-only skills with the `/skill:` prefix, such as `/skill:saira-setup` and `/skill:saira-doctor`.)*
 
 1. **Bootstrap the repo:** Run `/saira-setup` inside your repository to generate or migrate `AGENTS.md`, `docs/agents/harness.md`, `docs/agents/issue-tracker.md`, 4-tier Sensors, and the `<= 30,000`-byte source file-size sensor.
 2. **Verify readiness:** Run `/saira-doctor` to confirm host tools, git hooks, Guides, Sensors, and baselines are wired cleanly.
@@ -73,7 +89,8 @@ If you do not use Node/`npx` or prefer pinned offline archives:
 | Agent Runtime | Status | Notes |
 | :--- | :--- | :--- |
 | **Antigravity** | Verified | Native `npx skills` auto-detection (`-a antigravity`), live symlink/junction installs tested on Windows |
-| **Claude Code / Codex / Pi** | AAIF-compatible | Standard `SKILL.md` + `agents/openai.yaml` + agent-neutral prose (community-tested / best-effort in `v0.1.0`) |
+| **Pi** | Verified | Tested on Pi 1.11.0 (Windows): `npx skills add -a pi`, native `pi install`, `~/.pi/agent/skills/`, `~/.agents/skills/` junctions, `disable-model-invocation` gating, `/skill:saira-*` expansion, and live relative `references/` loading |
+| **Claude Code / Codex** | AAIF-compatible | Standard `SKILL.md` + `agents/openai.yaml` + agent-neutral prose (community-tested / best-effort in `v0.2.0`) |
 
 ## Transitive Migration from `mattpocock/skills`
 
